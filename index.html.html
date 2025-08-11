@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IELTS Speaking Part 1 - Interactive Practice Cards</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+            font-size: 2.5rem;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .search-box {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 25px;
+            font-size: 16px;
+            width: 300px;
+            max-width: 100%;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            outline: none;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 25px;
+            background: white;
+            color: #667eea;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.15);
+        }
+
+        .btn.active {
+            background: #667eea;
+            color: white;
+        }
+
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 25px;
+            margin-top: 30px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px rgba(0,0,0,0.15);
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+        }
+
+        .card-icon {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 15px;
+            color: white;
+            font-size: 24px;
+        }
+
+        .card-title {
+            font-size: 1.4rem;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 20px;
+        }
+
+        .questions {
+            list-style: none;
+        }
+
+        .questions li {
+            padding: 8px 0;
+            color: #666;
+            border-bottom: 1px solid #eee;
+            transition: color 0.3s ease;
+        }
+
+        .questions li:last-child {
+            border-bottom: none;
+        }
+
+        .questions li:hover {
+            color: #667eea;
+        }
+
+        .question-number {
+            color: #667eea;
+            font-weight: bold;
+            margin-right: 8px;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            z-index: 1000;
+            padding: 20px;
+        }
+
+        .modal-content {
+            background: white;
+            margin: 50px auto;
+            padding: 30px;
+            border-radius: 15px;
+            max-width: 600px;
+            max-height: 80vh;
+            overflow-y: auto;
+            position: relative;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from { transform: translateY(-50px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .close {
+            position: absolute;
+            right: 20px;
+            top: 20px;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+            color: #aaa;
+            transition: color 0.3s ease;
+        }
+
+        .close:hover {
+            color: #667eea;
+        }
+
+        .modal h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 1.8rem;
+        }
+
+        .modal .questions {
+            margin-top: 20px;
+        }
+
+        .modal .questions li {
+            padding: 15px 0;
+            font-size: 1.1rem;
+            border-bottom: 2px solid #eee;
+        }
+
+        .no-results {
+            text-align: center;
+            color: white;
+            font-size: 1.2rem;
+            margin-top: 50px;
+        }
+
+        .topic-count {
+            text-align: center;
+            color: white;
+            margin-bottom: 20px;
+            font-size: 1.1rem;
+        }
+
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .search-box {
+                width: 250px;
+            }
+            
+            .cards-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>IELTS Speaking Part 1 - Practice Cards</h1>
+        
+        <div class="controls">
+            <input type="text" class="search-box" placeholder="Search topics..." id="searchBox">
+            <button class="btn" id="shuffleBtn">🎲 Random Topic</button>
+            <button class="btn" id="resetBtn">🔄 Show All</button>
+        </div>
+        
+        <div class="topic-count" id="topicCount">25 Topics Available</div>
+        
+        <div class="cards-grid" id="cardsGrid"></div>
+        
+        <div class="no-results" id="noResults" style="display: none;">
+            No topics found. Try a different search term.
+        </div>
+    </div>
+
+    <!-- Modal -->
+    <div id="cardModal" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <h2 id="modalTitle"></h2>
+            <ul class="questions" id="modalQuestions"></ul>
+        </div>
+    </div>
+
+    <script>
+        const topics = [
+            {
+                title: "Animals",
+                icon: "🦊",
+                questions: [
+                    "Do you have a pet?",
+                    "What types of animals do you think make the best pets?",
+                    "Why do people have pets?",
+                    "Are there any types of animals that you think should not be kept as a pet?"
+                ]
+            },
+            {
+                title: "Clothing & Fashion",
+                icon: "👗",
+                questions: [
+                    "Do you like shoes?",
+                    "How often do you buy shoes?",
+                    "Do you prefer comfortable or good-looking shoes?",
+                    "Have you ever bought shoes online?"
+                ]
+            },
+            {
+                title: "Food & Cooking",
+                icon: "🍽️",
+                questions: [
+                    "What is your favourite type of food?",
+                    "What is a common meal in your country?",
+                    "Do you like cooking?",
+                    "When do you eat your main meal of the day?"
+                ]
+            },
+            {
+                title: "Daily Routine",
+                icon: "📅",
+                questions: [
+                    "What is your typical morning routine?",
+                    "What would you like to change about it?",
+                    "Do you think breakfast is important?",
+                    "What is the best thing about your morning routine at the weekends?"
+                ]
+            },
+            {
+                title: "Books",
+                icon: "📚",
+                questions: [
+                    "Do you prefer to read books or magazines?",
+                    "What is your favourite subject to read about?",
+                    "Did your parents read to you when you were a child?",
+                    "Would you give a book as a gift?"
+                ]
+            },
+            {
+                title: "Art",
+                icon: "🎨",
+                questions: [
+                    "Do you like art?",
+                    "Do you think that art should be taught in schools?",
+                    "How does learning art helps children to develop?",
+                    "If you were a famous painter, what sort of pictures would you paint?"
+                ]
+            },
+            {
+                title: "Work",
+                icon: "👔",
+                questions: [
+                    "What is your job?",
+                    "Why did you choose this job?",
+                    "What do you enjoy most about your job?",
+                    "How did you feel on your first day at work?"
+                ]
+            },
+            {
+                title: "Health",
+                icon: "💗",
+                questions: [
+                    "Do you lead a healthy lifestyle?",
+                    "What do you do to keep fit?",
+                    "Have you ever had any habits which you consider to be unhealthy?",
+                    "Is fitness or a healthy diet more important to you?"
+                ]
+            },
+            {
+                title: "Media",
+                icon: "📰",
+                questions: [
+                    "Are you interested in the news?",
+                    "Do you read a newspaper regularly?",
+                    "Do you believe everything you read in newspapers?",
+                    "Can reading a magazine or a newspaper help you learn a language?"
+                ]
+            },
+            {
+                title: "Architecture & Buildings",
+                icon: "🏢",
+                questions: [
+                    "Are you interested in architecture?",
+                    "Do you live in an old building or a modern one?",
+                    "What sort of building would your dream home be?",
+                    "If you were an architect, what sort of buildings would you design?"
+                ]
+            },
+            {
+                title: "Education",
+                icon: "🎓",
+                questions: [
+                    "Did you enjoy school?",
+                    "What was your favourite subject?",
+                    "How did you get on with your peers in school?",
+                    "What subject would you like to learn in the future?"
+                ]
+            },
+            {
+                title: "Films & TV",
+                icon: "📺",
+                questions: [
+                    "How much television do you watch per day?",
+                    "Who do you normally watch TV with?",
+                    "What kinds of TV programmes do you enjoy the most?",
+                    "What is your favourite TV programme at the moment?"
+                ]
+            },
+            {
+                title: "Money",
+                icon: "💰",
+                questions: [
+                    "How important is money to you?",
+                    "What sorts of things do you like to spend spare money on?",
+                    "What was the last thing you bought yourself as a treat?",
+                    "Is it difficult to control your spending?"
+                ]
+            },
+            {
+                title: "Plants",
+                icon: "🌺",
+                questions: [
+                    "What is your favourite type of natural environment?",
+                    "What is the air quality like where you live?",
+                    "Do you recycle?",
+                    "What other ways can individuals help to protect the environment?"
+                ]
+            },
+            {
+                title: "Housing & Accommodation",
+                icon: "🏠",
+                questions: [
+                    "Do you live in a house or a flat?",
+                    "How long have you lived there?",
+                    "Do you like your home?",
+                    "Which is your favourite room?"
+                ]
+            },
+            {
+                title: "Hobbies & Leisure",
+                icon: "🏖️",
+                questions: [
+                    "Do you prefer relaxing at home or going out in the evening?",
+                    "When you do go out for an evening, what do you like to do?",
+                    "Who do you like to spend leisure time with?",
+                    "If you had more free time, what would you do with it?"
+                ]
+            },
+            {
+                title: "Shopping",
+                icon: "🛒",
+                questions: [
+                    "Do you enjoy shopping?",
+                    "Do you prefer to shop in town or on the internet?",
+                    "In your country, at what times are the shops generally open?",
+                    "Where do you buy your food items?"
+                ]
+            },
+            {
+                title: "Friends",
+                icon: "👥",
+                questions: [
+                    "Which is more important to you, friends or family?",
+                    "Do you have a small or large circle of friends?",
+                    "Who was your best friend at school?",
+                    "What sorts of things did you like to do together?"
+                ]
+            },
+            {
+                title: "Weather & Seasons",
+                icon: "☀️",
+                questions: [
+                    "What seasons do you have in your country?",
+                    "Which is your favourite season?",
+                    "What do you like to do in that season?",
+                    "Is your country popular with tourists in every season?"
+                ]
+            },
+            {
+                title: "Music",
+                icon: "🎵",
+                questions: [
+                    "Do you like music?",
+                    "Have you ever learnt to play a musical instrument?",
+                    "What instrument do you think it is best for children to learn?",
+                    "Do you think music should be taught in schools?"
+                ]
+            },
+            {
+                title: "Transportation",
+                icon: "🚴",
+                questions: [
+                    "How popular is cycling in your hometown?",
+                    "Do people ride bicycles more for pleasure or to commute?",
+                    "What are the advantages of a bicycle compared to a car?",
+                    "How often do you ride a bicycle?"
+                ]
+            },
+            {
+                title: "Family",
+                icon: "👨‍👩‍👧‍👦",
+                questions: [
+                    "Do you have a large or a small family?",
+                    "Who are you most similar to in your family?",
+                    "Do you prefer to go out with family or friends?",
+                    "When did you last celebrate a special event with your family?"
+                ]
+            },
+            {
+                title: "Hometowns",
+                icon: "🏘️",
+                questions: [
+                    "Where did you grow up?",
+                    "Was it a good place for children to grow up?",
+                    "Where did you usually play?",
+                    "Who did you usually play with?"
+                ]
+            },
+            {
+                title: "Travel & Tourism",
+                icon: "🏝️",
+                questions: [
+                    "Do a lot of tourists visit your country?",
+                    "What are the most popular places to visit?",
+                    "How important is tourism to the economy of your region?",
+                    "What attractions in your area would you recommend tourists to visit?"
+                ]
+            },
+            {
+                title: "People & Relationships",
+                icon: "🤝",
+                questions: [
+                    "How well do you know the people who live next door to you?",
+                    "How often do you see each other?",
+                    "What kind of relationship do you have?",
+                    "Have you ever had a problem with a neighbour?"
+                ]
+            },
+            {
+                title: "Photographs",
+                icon: "📷",
+                questions: [
+                    "How often do you take photographs?",
+                    "What things do you like to photograph?",
+                    "Do you ever take selfies?",
+                    "What do you do with the photos you take?"
+                ]
+            },
+            {
+                title: "Communication",
+                icon: "💬",
+                questions: [
+                    "How do you usually contact your friends?",
+                    "Do you often make phone calls?",
+                    "In what ways do you use social media to communicate?",
+                    "Do you ever write letters?"
+                ]
+            }
+        ];
+
+        let filteredTopics = [...topics];
+
+        // DOM elements
+        const cardsGrid = document.getElementById('cardsGrid');
+        const searchBox = document.getElementById('searchBox');
+        const shuffleBtn = document.getElementById('shuffleBtn');
+        const resetBtn = document.getElementById('resetBtn');
+        const topicCount = document.getElementById('topicCount');
+        const noResults = document.getElementById('noResults');
+        const modal = document.getElementById('cardModal');
+        const modalTitle = document.getElementById('modalTitle');
+        const modalQuestions = document.getElementById('modalQuestions');
+        const closeModal = document.querySelector('.close');
+
+        // Render cards
+        function renderCards(topicsToRender = filteredTopics) {
+            cardsGrid.innerHTML = '';
+            
+            if (topicsToRender.length === 0) {
+                cardsGrid.style.display = 'none';
+                noResults.style.display = 'block';
+                topicCount.textContent = '0 Topics Found';
+                return;
+            }
+
+            cardsGrid.style.display = 'grid';
+            noResults.style.display = 'none';
+            topicCount.textContent = `${topicsToRender.length} Topic${topicsToRender.length !== 1 ? 's' : ''} Available`;
+
+            topicsToRender.forEach((topic, index) => {
+                const card = document.createElement('div');
+                card.className = 'card';
+                card.innerHTML = `
+                    <div class="card-icon">${topic.icon}</div>
+                    <div class="card-title">${topic.title}</div>
+                    <ul class="questions">
+                        ${topic.questions.map((q, i) => `
+                            <li><span class="question-number">${i + 1}.</span>${q}</li>
+                        `).join('')}
+                    </ul>
+                `;
+                
+                card.addEventListener('click', () => openModal(topic));
+                cardsGrid.appendChild(card);
+            });
+        }
+
+        // Open modal
+        function openModal(topic) {
+            modalTitle.textContent = topic.title;
+            modalQuestions.innerHTML = topic.questions.map((q, i) => `
+                <li><span class="question-number">${i + 1}.</span>${q}</li>
+            `).join('');
+            modal.style.display = 'block';
+        }
+
+        // Close modal
+        function closeModalFunc() {
+            modal.style.display = 'none';
+        }
+
+        // Search functionality
+        function searchTopics() {
+            const searchTerm = searchBox.value.toLowerCase().trim();
+            if (searchTerm === '') {
+                filteredTopics = [...topics];
+            } else {
+                filteredTopics = topics.filter(topic => 
+                    topic.title.toLowerCase().includes(searchTerm) ||
+                    topic.questions.some(q => q.toLowerCase().includes(searchTerm))
+                );
+            }
+            renderCards();
+        }
+
+        // Random topic
+        function showRandomTopic() {
+            if (topics.length === 0) return;
+            const randomTopic = topics[Math.floor(Math.random() * topics.length)];
+            filteredTopics = [randomTopic];
+            searchBox.value = '';
+            renderCards();
+        }
+
+        // Reset to show all
+        function resetTopics() {
+            filteredTopics = [...topics];
+            searchBox.value = '';
+            renderCards();
+        }
+
+        // Event listeners
+        searchBox.addEventListener('input', searchTopics);
+        shuffleBtn.addEventListener('click', showRandomTopic);
+        resetBtn.addEventListener('click', resetTopics);
+        closeModal.addEventListener('click', closeModalFunc);
+
+        // Close modal when clicking outside
+        modal.addEventListener('click', (e) => {
+            if (e.target === modal) {
+                closeModalFunc();
+            }
+        });
+
+        // Close modal with Escape key
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && modal.style.display === 'block') {
+                closeModalFunc();
+            }
+        });
+
+        // Initialize
+        renderCards();
+    </script>
+</body>
+</html>
